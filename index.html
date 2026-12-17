@@ -1,0 +1,192 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow Pro — All-in-One To-Do</title>
+    <link rel="stylesheet" href="style1.css" />
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <main class="app">
+        <header class="app-header">
+            <div class="title-row">
+                <div>
+                    <span class="badge-pill">TASKFLOW PRO</span>
+                    <h1>My Focus Workspace</h1>
+                </div>
+                <div class="header-actions">
+                    <button type="button" id="soundToggleBtn" class="mini-btn" title="Toggle Sound">🔊</button>
+                    <select id="themeSelect" class="mini-select" title="Change Theme">
+                        <option value="dark">🌙 Dark</option>
+                        <option value="light">☀️ Light</option>
+                        <option value="neon">⚡ Neon</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="progress-wrap" aria-label="Completion progress">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <span class="stats-pill" id="taskCounter">0 / 0 done</span>
+            </div>
+        </header>
+
+        <!-- Pomodoro Focus Timer -->
+        <section class="pomodoro-card">
+            <div class="pomo-info">
+                <span class="pomo-label">FOCUS TIMER</span>
+                <p id="pomoTaskName">Select a task's ⏱ icon to focus</p>
+            </div>
+            <div class="pomo-controls">
+                <span id="pomoDisplay" class="pomo-time">25:00</span>
+                <button type="button" id="pomoStartBtn" class="pomo-btn">Start</button>
+                <button type="button" id="pomoResetBtn" class="pomo-btn secondary">Reset</button>
+            </div>
+        </section>
+
+        <!-- Add Task Form -->
+        <form id="todoForm" class="todo-form">
+            <div class="form-row">
+                <input type="text"
+                       id="todoInput"
+                       placeholder="What do you need to get done?"
+                       autocomplete="off"
+                       required />
+                <button type="submit" class="add-btn">+ Add</button>
+            </div>
+
+            <div class="form-meta">
+                <label class="meta-field">
+                    <span>Category</span>
+                    <select id="categoryInput">
+                        <option value="General">📌 General</option>
+                        <option value="Study">📚 Study</option>
+                        <option value="Coding">💻 Coding</option>
+                        <option value="Work">💼 Work</option>
+                        <option value="Personal">🏠 Personal</option>
+                    </select>
+                </label>
+
+                <label class="meta-field">
+                    <span>Priority</span>
+                    <select id="priorityInput">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+
+                <label class="meta-field">
+                    <span>Due Date</span>
+                    <input type="date" id="dueDateInput" />
+                </label>
+            </div>
+        </form>
+
+        <!-- Toolbar: Search, Filters, Sort -->
+        <div class="toolbar">
+            <div class="toolbar-top">
+                <input type="search"
+                       id="searchInput"
+                       class="search-input"
+                       placeholder="Search tasks or subtasks..."
+                       autocomplete="off" />
+                <select id="sortSelect" class="sort-select" title="Sort tasks">
+                    <option value="newest">Newest</option>
+                    <option value="priority">Priority (High → Low)</option>
+                    <option value="due">Due Date (Soonest)</option>
+                </select>
+            </div>
+
+            <div class="toolbar-bottom">
+                <div class="filters">
+                    <button type="button" class="filter-btn active" data-filter="all">All</button>
+                    <button type="button" class="filter-btn" data-filter="active">Active</button>
+                    <button type="button" class="filter-btn" data-filter="completed">Done</button>
+                </div>
+
+                <select id="categoryFilter" class="cat-filter" title="Filter by category">
+                    <option value="all">All Categories</option>
+                    <option value="General">📌 General</option>
+                    <option value="Study">📚 Study</option>
+                    <option value="Coding">💻 Coding</option>
+                    <option value="Work">💼 Work</option>
+                    <option value="Personal">🏠 Personal</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Task List -->
+        <ul id="todoList" class="todo-list"></ul>
+
+        <div id="emptyState" class="empty-state hidden">
+            <p>No tasks match your view.</p>
+            <span>Add a task above or adjust your filters.</span>
+        </div>
+
+        <!-- Footer Actions & Backup -->
+        <footer class="app-footer">
+            <span id="remainingLabel" class="remaining-label">0 tasks left</span>
+            <div class="footer-btns">
+                <button type="button" id="exportBtn" class="clear-btn">⬇ Export JSON</button>
+                <label class="clear-btn file-label">
+                    ⬆ Import
+                    <input type="file" id="importInput" accept="application/json" hidden />
+                </label>
+                <button type="button" id="clearCompletedBtn" class="clear-btn danger">Clear Done</button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h2>Edit Task</h2>
+            <form id="editForm" class="edit-form">
+                <label class="meta-field">
+                    <span>Task Name</span>
+                    <input type="text" id="editText" required />
+                </label>
+
+                <div class="form-meta">
+                    <label class="meta-field">
+                        <span>Category</span>
+                        <select id="editCategory">
+                            <option value="General">📌 General</option>
+                            <option value="Study">📚 Study</option>
+                            <option value="Coding">💻 Coding</option>
+                            <option value="Work">💼 Work</option>
+                            <option value="Personal">🏠 Personal</option>
+                        </select>
+                    </label>
+
+                    <label class="meta-field">
+                        <span>Priority</span>
+                        <select id="editPriority">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </label>
+
+                    <label class="meta-field">
+                        <span>Due Date</span>
+                        <input type="date" id="editDueDate" />
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelEditBtn" class="clear-btn">Cancel</button>
+                    <button type="submit" class="add-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script1.js"></script>
+</body>
+</html>
